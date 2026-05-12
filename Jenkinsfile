@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_IMAGE = "adm59/todolist1"
+    }
+
     stages {
 
         stage('Clone') {
@@ -11,25 +15,26 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t todolistjenkins .'
+                bat 'docker build -t %DOCKER_IMAGE% .'
             }
         }
 
-        stage('Run Container') {
+        stage('Docker Hub Login') {
             steps {
-                bat 'docker run -d -p 3001:3000 --name todocontainer todolistjenkins'
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+
+                    bat 'docker login -u %DOCKER_USER% -p %DOCKER_PASS%'
+                }
             }
         }
 
-        stage('Cleanup Containers') {
+        stage('Push Docker Image') {
             steps {
-                bat 'docker container prune -f'
-            }
-        }
-
-        stage('Cleanup Images') {
-            steps {
-                bat 'docker image prune -f'
+                bat 'docker push %DOCKER_IMAGE%'
             }
         }
 
