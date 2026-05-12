@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = "adm59/todolist1"
+        DOCKER_IMAGE = "admm22/todolist1"
     }
 
     stages {
